@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -5,6 +6,8 @@ import dotenv from "dotenv";
 import notepadRoutes from "./routes/notepadRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import superadminRoutes from "./routes/superadminRoutes.js";
+import festRoutes from "./routes/festRoutes.js";
+import { startTrashCleanup } from "./services/trashCleanup.js";
 
 dotenv.config();
 
@@ -30,9 +33,11 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/notepads", notepadRoutes);
 app.use("/api/superadmins", superadminRoutes);
+app.use("/api/fests", festRoutes);
 
 app.listen(PORT, () => {
   console.log(
     `Digital Notepad API running on http://localhost:${PORT}`
   );
+  startTrashCleanup();
 });

@@ -1,4 +1,5 @@
 import pool from "../config/database.js";
+import { getMissingNotepadFields } from "../../../frontend/src/shared/notepadValidation.mjs";
 
 export async function getNotepads(req, res) {
   try {
@@ -93,13 +94,24 @@ export async function createNotepad(req, res) {
           duration,
           arrival_date,
           expected_departure_date,
-          additional_remarks
+          additional_remarks,
+          fest_edition_id
         )
         VALUES (
           $1, $2, $3, $4, $5,
           $6, $7, $8, $9, $10,
           $11, $12, $13, $14, $15,
-          $16, $17, $18, $19, $20, $21
+          $16, $17, $18, $19, $20, $21,
+          COALESCE(
+            $22,
+            (
+              SELECT fe.id
+              FROM fest_editions fe
+              JOIN fest_categories fc ON fc.id = fe.category_id
+              WHERE fc.slug = 'techtatva'
+                AND fe.year = 2026
+            )
+          )
         )
         RETURNING *
       `,
@@ -129,6 +141,7 @@ export async function createNotepad(req, res) {
         arrival_date || null,
         expected_departure_date || null,
         additional_remarks || null,
+        req.body.fest_edition_id || null,
       ]
     );
 
@@ -324,6 +337,45 @@ export async function restoreNotepad(req, res) {
   try {
     const { id } = req.params;
 
+    const existing = await pool.query(
+      `
+        SELECT *
+        FROM notepads
+        WHERE id = $1
+          AND deleted_at IS NOT NULL
+      `,
+      [id]
+    );
+
+    if (!existing.rows.length) {
+      return res.status(404).json({
+        success: false,
+        message: "Notepad not found in trash.",
+      });
+    }
+
+    const editionOcs = await pool.query(
+      `
+        SELECT name
+        FROM edition_ocs
+        WHERE fest_edition_id = $1
+      `,
+      [existing.rows[0].fest_edition_id]
+    );
+
+    const missingFields = getMissingNotepadFields(
+      existing.rows[0],
+      editionOcs.rows.map((oc) => oc.name)
+    );
+
+    if (missingFields.length) {
+      return res.status(422).json({
+        success: false,
+        message: `This notepad cannot be restored until these required fields are complete: ${missingFields.join(", ")}.`,
+        missing_fields: missingFields,
+      });
+    }
+
     const result = await pool.query(
       `
         UPDATE notepads
@@ -354,6 +406,52 @@ export async function restoreNotepad(req, res) {
     res.status(500).json({
       success: false,
       message: "Failed to restore notepad.",
+    });
+  }
+}
+
+export async function permanentlyDeleteNotepad(req, res) {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      `
+        DELETE FROM notepads
+        WHERE id = $1
+          AND deleted_at IS NOT NULL
+        RETURNING id
+      `,
+      [id]
+    );
+
+    if (!result.rows.length) {
+      const existing = await pool.query(
+        "SELECT deleted_at FROM notepads WHERE id = $1",
+        [id]
+      );
+
+      if (!existing.rows.length) {
+        return res.status(404).json({
+          success: false,
+          message: "Notepad not found.",
+        });
+      }
+
+      return res.status(409).json({
+        success: false,
+        message: "Only notepads currently in Trash can be permanently deleted.",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Notepad permanently deleted.",
+      id: result.rows[0].id,
+    });
+  } catch (error) {
+    console.error("Database error while permanently deleting notepad:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to permanently delete notepad.",
     });
   }
 }

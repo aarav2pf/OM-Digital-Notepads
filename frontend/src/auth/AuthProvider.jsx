@@ -15,6 +15,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
 	const [session, setSession] = useState(null);
 	const [user, setUser] = useState(null);
+	const [isSuperSuperAdmin, setIsSuperSuperAdmin] = useState(false);
 
 	// null = authorization is still being checked
 	// true = authorized
@@ -49,17 +50,22 @@ export function AuthProvider({ children }) {
 			}
 
 			try {
-				await requestAuthorization(
-					currentSession.access_token
+				const authorization = await requestAuthorization(
+				currentSession.access_token
 				);
 
 				if (!mountedRef.current) {
 					return false;
 				}
 
+				setIsSuperSuperAdmin(
+					authorization.isSuperSuperAdmin === true
+					);
+
 				updateAuthorized(true);
 				return true;
 			} catch (error) {
+				setIsSuperSuperAdmin(false);
 				console.error(
 					'Authorization check failed:',
 					error
@@ -136,6 +142,7 @@ export function AuthProvider({ children }) {
 					updateSession(null);
 					updateAuthorized(false);
 					setLoading(false);
+					setIsSuperSuperAdmin(false);
 					return;
 				}
 
@@ -229,6 +236,7 @@ export function AuthProvider({ children }) {
 
 		updateSession(null);
 		updateAuthorized(false);
+		setIsSuperSuperAdmin(false);
 	}
 
 	return (
@@ -239,6 +247,7 @@ export function AuthProvider({ children }) {
 				authorized,
 				loading,
 				logout,
+				isSuperSuperAdmin,
 			}}
 		>
 			{children}

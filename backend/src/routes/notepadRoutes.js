@@ -7,9 +7,13 @@ import {
   updateNotepad,
   deleteNotepad,
   restoreNotepad,
+  permanentlyDeleteNotepad,
 } from "../controllers/notepadController.js";
 
-import { requireSuperadmin } from "../middleware/authMiddleware.js";
+import {
+  requireSuperadmin,
+  requireSuperSuperAdmin,
+} from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -20,6 +24,7 @@ router.get("/trash", getTrash);
 router.post("/", createNotepad);
 router.put("/:id", updateNotepad);
 router.delete("/:id", deleteNotepad);
+router.delete("/:id/permanent", requireSuperSuperAdmin, permanentlyDeleteNotepad);
 router.patch("/:id/restore", restoreNotepad);
 
 export default router;

@@ -24,3 +24,12 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+#Databases
+*.csv
+*.xlsx
+
+# Local rollback snapshots and source backups
+/rollback-before-*.zip
+/frontend/src/App.backup.jsx
+/frontend/src/styles.backup.css

@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import { requireSuperadmin } from "../middleware/authMiddleware.js";
@@ -8,6 +9,7 @@ router.get("/me", requireSuperadmin, (req, res) => {
   res.json({
     success: true,
     authorized: true,
+    isSuperSuperAdmin: req.isSuperSuperAdmin,
     user: {
       id: req.user.id,
       email: req.user.email,
