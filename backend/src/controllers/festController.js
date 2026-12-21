@@ -288,12 +288,12 @@ export async function getEditionDates(req, res) {
     const result = await pool.query(
       `
         SELECT
-          TO_CHAR(created_at::DATE, 'YYYY-MM-DD') AS date,
+          TO_CHAR((created_at AT TIME ZONE 'Asia/Kolkata')::DATE, 'YYYY-MM-DD') AS date,
           COUNT(*)::INTEGER AS notepad_count
         FROM notepads
         WHERE fest_edition_id = $1
           AND deleted_at IS NULL
-        GROUP BY created_at::DATE
+        GROUP BY (created_at AT TIME ZONE 'Asia/Kolkata')::DATE
         ORDER BY date DESC
       `,
       [id]
@@ -330,7 +330,7 @@ export async function getEditionNotepads(req, res) {
         SELECT *
         FROM notepads
         WHERE fest_edition_id = $1
-          AND created_at::DATE = $2::DATE
+          AND (created_at AT TIME ZONE 'Asia/Kolkata')::DATE = $2::DATE
           AND deleted_at IS NULL
         ORDER BY created_at DESC
       `,
@@ -371,7 +371,7 @@ export async function searchEditionNotepads(req, res) {
           event_name,
           team_name,
           created_at,
-          TO_CHAR(created_at::DATE, 'YYYY-MM-DD') AS created_date
+          TO_CHAR((created_at AT TIME ZONE 'Asia/Kolkata')::DATE, 'YYYY-MM-DD') AS created_date
         FROM notepads
         WHERE fest_edition_id = $1
           AND deleted_at IS NULL
