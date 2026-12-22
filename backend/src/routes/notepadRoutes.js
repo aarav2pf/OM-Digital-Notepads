@@ -6,6 +6,7 @@ import {
   createNotepad,
   updateNotepad,
   deleteNotepad,
+  discardEmptyNotepad,
   restoreNotepad,
   permanentlyDeleteNotepad,
 } from "../controllers/notepadController.js";
@@ -24,6 +25,7 @@ router.get("/trash", getTrash);
 router.post("/", createNotepad);
 router.put("/:id", updateNotepad);
 router.delete("/:id", deleteNotepad);
+router.delete("/:id/empty", discardEmptyNotepad);
 router.delete("/:id/permanent", requireSuperSuperAdmin, permanentlyDeleteNotepad);
 router.patch("/:id/restore", restoreNotepad);
 

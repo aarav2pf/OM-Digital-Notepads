@@ -333,6 +333,66 @@ export async function deleteNotepad(req, res) {
   }
 }
 
+export async function discardEmptyNotepad(req, res) {
+  try {
+    const { id } = req.params;
+    if (!/^\d+$/.test(String(id || ''))) {
+      return res.status(400).json({ success: false, message: 'Invalid notepad ID.' });
+    }
+
+    const result = await pool.query(
+      `
+        DELETE FROM notepads
+        WHERE id = $1
+          AND deleted_at IS NULL
+          AND NULLIF(BTRIM(COALESCE(college_name, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(event_name, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(team_name, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(team_leader_name, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(team_leader_contact, '')), '') IS NULL
+          AND COALESCE(boys, 0) = 0
+          AND COALESCE(girls, 0) = 0
+          AND COALESCE(total_members, 0) = 0
+          AND NULLIF(BTRIM(COALESCE(mentor_name, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(mentor_contact, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(mentor_room, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(accommodation, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(transaction_id, '')), '') IS NULL
+          AND COALESCE(amount_paid, 0) = 0
+          AND NULLIF(BTRIM(COALESCE(oc_poc, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(oc_poc_contact, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(notepad_filled_by, '')), '') IS NULL
+          AND NULLIF(BTRIM(COALESCE(duration, '')), '') IS NULL
+          AND arrival_date IS NULL
+          AND expected_departure_date IS NULL
+          AND NULLIF(BTRIM(COALESCE(additional_remarks, '')), '') IS NULL
+        RETURNING id
+      `,
+      [id]
+    );
+
+    if (result.rows.length) {
+      return res.json({ success: true, discarded: true, id: result.rows[0].id });
+    }
+
+    const existing = await pool.query(
+      'SELECT id FROM notepads WHERE id = $1 AND deleted_at IS NULL',
+      [id]
+    );
+    if (!existing.rows.length) {
+      return res.status(404).json({ success: false, message: 'Notepad not found.' });
+    }
+
+    return res.status(409).json({
+      success: false,
+      message: 'This notepad contains information and cannot be discarded as empty.',
+    });
+  } catch (error) {
+    console.error('Failed to discard empty notepad:', error);
+    return res.status(500).json({ success: false, message: 'Failed to discard empty notepad.' });
+  }
+}
+
 export async function restoreNotepad(req, res) {
   try {
     const { id } = req.params;

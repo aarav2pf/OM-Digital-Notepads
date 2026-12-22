@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -163,6 +163,8 @@ export default function NotepadsPage({
   onOpenSuperadmins,
   onOpenOCs,
   onOpenTeam,
+  autoCreateOnMount = false,
+  onAutoCreateStarted,
   initialNotepadId,
   ocNames,
 }) {
@@ -232,7 +234,7 @@ export default function NotepadsPage({
     [filtered, sort]
   );
 
-  async function handleCreate() {
+  const handleCreate = useCallback(async () => {
     try {
       const note = await createNotepad(edition.id);
 
@@ -247,7 +249,16 @@ export default function NotepadsPage({
     } catch (e) {
       setError(e.message);
     }
-  }
+  }, [edition.id]);
+
+  const autoCreateStarted = useRef(false);
+
+  useEffect(() => {
+    if (!autoCreateOnMount || loading || autoCreateStarted.current) return;
+    autoCreateStarted.current = true;
+    onAutoCreateStarted?.();
+    void handleCreate();
+  }, [autoCreateOnMount, handleCreate, loading, onAutoCreateStarted]);
 
   function openNote(note, nextMode) {
     setActive(note);
@@ -327,11 +338,6 @@ export default function NotepadsPage({
         </div>
 
         <div className="topbar-actions">
-          <button className="extra-btn" onClick={onBack}>
-            <ArrowLeft size={16} />
-            Back to Dates
-          </button>
-
           <button className="create-btn" onClick={handleCreate}>
             <Plus size={18} />
             Create New Notepad
@@ -417,12 +423,14 @@ export default function NotepadsPage({
       <section className="content">
         {error && <div className="error-banner">{error}</div>}
 
-        <div className="recent-label">
-          {displayDate(`${date}T00:00:00`)}
-        </div>
-
-        <div className="recent-subtitle">
-          Notepads created on this date in {edition.name}.
+        <div className="date-folder-header">
+          <button className="back-btn" onClick={onBack}>
+            <ArrowLeft size={17} /> Back to Dates
+          </button>
+          <div className="date-folder-heading">
+            <div className="recent-label">{displayDate(`${date}T00:00:00`)}</div>
+            <p>Notepads created on this date in {edition.name}.</p>
+          </div>
         </div>
 
         {loading ? (
@@ -459,6 +467,7 @@ export default function NotepadsPage({
             setMode(null);
           }}
           onSaved={handleNoteSaved}
+          onDiscard={(id) => setNotepads((current) => current.filter((item) => item.id !== id))}
           onEdit={() => setMode('edit')}
           onDelete={() => setDeleteTarget(active)}
           ocNames={ocNames}

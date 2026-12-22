@@ -84,6 +84,10 @@ export async function deleteNotepad(id) {
   return data.notepad;
 }
 
+export async function discardEmptyNotepad(id) {
+  return request(`/api/notepads/${id}/empty`, { method: 'DELETE' });
+}
+
 export async function restoreNotepad(id) {
   const data = await request(`/api/notepads/${id}/restore`, {
     method: 'PATCH',

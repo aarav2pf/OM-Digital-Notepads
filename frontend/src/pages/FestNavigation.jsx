@@ -58,6 +58,7 @@ export default function FestNavigation() {
   const [showAdmin, setShowAdmin] = useState(false);
   const [showTrash, setShowTrash] = useState(false);
   const [showOcManager, setShowOcManager] = useState(false);
+  const [createNotepadOnDateOpen, setCreateNotepadOnDateOpen] = useState(false);
   const [trashError, setTrashError] = useState('');
   const [navigationReady, setNavigationReady] = useState(false);
 
@@ -185,6 +186,7 @@ export default function FestNavigation() {
       setSelectedEdition(null);
       setSelectedTeamEdition(null);
       setSelectedDate(null);
+      setCreateNotepadOnDateOpen(false);
       setSelectedNotepadId(null);
       setEditionOcs([]);
 
@@ -206,6 +208,7 @@ export default function FestNavigation() {
       setSelectedEdition(edition);
       setSelectedTeamEdition(null);
       setSelectedDate(null);
+      setCreateNotepadOnDateOpen(false);
       setSelectedNotepadId(null);
       setError('');
 
@@ -230,6 +233,7 @@ export default function FestNavigation() {
     setSelectedEdition(null);
     setSelectedTeamEdition(null);
     setSelectedDate(null);
+    setCreateNotepadOnDateOpen(false);
     setSelectedNotepadId(null);
     setEditions([]);
     setDates([]);
@@ -241,6 +245,7 @@ export default function FestNavigation() {
     setSelectedEdition(null);
     setSelectedTeamEdition(null);
     setSelectedDate(null);
+    setCreateNotepadOnDateOpen(false);
     setSelectedNotepadId(null);
     setEditionOcs([]);
   }
@@ -274,6 +279,7 @@ export default function FestNavigation() {
       }
     }
     setSelectedDate(null);
+    setCreateNotepadOnDateOpen(false);
     setSelectedNotepadId(null);
   }
 
@@ -286,10 +292,12 @@ export default function FestNavigation() {
     ].join('-');
 
     setSelectedNotepadId(null);
+    setCreateNotepadOnDateOpen(true);
     setSelectedDate(today);
   }
 
   function openEditionSearchResult(createdDate, notepadId) {
+    setCreateNotepadOnDateOpen(false);
     setSelectedNotepadId(notepadId);
     setSelectedDate(createdDate);
   }
@@ -462,6 +470,7 @@ export default function FestNavigation() {
           onBack={goToEditions}
           onOpenDate={(date) => {
             setSelectedNotepadId(null);
+            setCreateNotepadOnDateOpen(false);
             setSelectedDate(date);
           }}
           onOpenNotepad={openEditionSearchResult}
@@ -482,6 +491,8 @@ export default function FestNavigation() {
           onOpenOCs={() => setShowOcManager(true)}
           onOpenTeam={() => openTeam(selectedEdition)}
           ocNames={editionOcs.map((oc) => oc.name)}
+          autoCreateOnMount={createNotepadOnDateOpen}
+          onAutoCreateStarted={() => setCreateNotepadOnDateOpen(false)}
         />
       )}
 

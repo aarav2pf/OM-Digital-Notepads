@@ -7,7 +7,7 @@ import {
   X,
 } from 'lucide-react';
 
-import { updateNotepad } from '../../api';
+import { discardEmptyNotepad, updateNotepad } from '../../api';
 import {
   REQUIRED_NOTEPAD_FIELDS,
   getMissingNotepadFields,
@@ -73,6 +73,7 @@ export default function NotepadModal({
   mode,
   onClose,
   onSaved,
+  onDiscard,
   onEdit,
   onDelete,
   ocNames = [],
@@ -84,12 +85,14 @@ export default function NotepadModal({
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState(note.updated_at || note.created_at);
   const [validationMessage, setValidationMessage] = useState('');
+  const [validationPosition, setValidationPosition] = useState('bottom');
 
   const saveTimer = useRef(null);
   const formRef = useRef(form);
   const savedFormRef = useRef(toForm(note));
   const closeRef = useRef(null);
   const latestSaveRef = useRef(Promise.resolve());
+  const discardingRef = useRef(false);
 
   function formsAreEqual(first, second) {
     const a = toForm(first);
@@ -106,6 +109,43 @@ export default function NotepadModal({
 
   function missingRequiredFields(nextForm) {
     return getMissingNotepadFields(nextForm, ocNames);
+  }
+
+  function showValidation(message, position) {
+    setValidationPosition(position);
+    setValidationMessage(message);
+  }
+
+  function hasEnteredValue(nextForm) {
+    return Object.keys(emptyForm).some((field) => {
+      const value = nextForm[field];
+      const emptyValue = emptyForm[field];
+      if (typeof emptyValue === 'number') {
+        return Number(value || 0) !== emptyValue;
+      }
+      return String(value ?? '').trim() !== '';
+    });
+  }
+
+  async function discardEmptyDraft(position) {
+    if (discardingRef.current) return;
+    discardingRef.current = true;
+    clearTimeout(saveTimer.current);
+    setSaving(true);
+    try {
+      await latestSaveRef.current.catch(() => {});
+      await discardEmptyNotepad(note.id);
+      onDiscard?.(note.id);
+      onClose();
+    } catch (error) {
+      showValidation(
+        `Could not discard the empty notepad. ${error.message || ''}`,
+        position
+      );
+    } finally {
+      discardingRef.current = false;
+      setSaving(false);
+    }
   }
 
   async function autosave(nextForm) {
@@ -162,12 +202,18 @@ export default function NotepadModal({
   }
 
   async function closeNotepad() {
+    if (isCreate && !hasEnteredValue(formRef.current)) {
+      await discardEmptyDraft('top');
+      return;
+    }
+
     if (editable) {
       const missing = missingRequiredFields(formRef.current);
 
       if (missing.length) {
-        setValidationMessage(
-          `Complete these required fields before closing: ${missing.join(', ')}.`
+        showValidation(
+          `Complete these required fields before closing: ${missing.join(', ')}.`,
+          'top'
         );
         return;
       }
@@ -188,8 +234,9 @@ export default function NotepadModal({
           onSaved(updated);
         }
       } catch (error) {
-        setValidationMessage(
-          `Could not save the notepad. It has not been closed. ${error.message || ''}`
+        showValidation(
+          `Could not save the notepad. It has not been closed. ${error.message || ''}`,
+          'top'
         );
         return;
       } finally {
@@ -216,11 +263,17 @@ export default function NotepadModal({
   }, []);
 
   async function manualSave() {
+    if (isCreate && !hasEnteredValue(formRef.current)) {
+      await discardEmptyDraft('bottom');
+      return;
+    }
+
     const missing = missingRequiredFields(formRef.current);
 
     if (missing.length) {
-      setValidationMessage(
-        `Complete these required fields before closing: ${missing.join(', ')}.`
+      showValidation(
+        `Complete these required fields before closing: ${missing.join(', ')}.`,
+        'bottom'
       );
       return;
     }
@@ -243,12 +296,24 @@ export default function NotepadModal({
 
       onClose();
     } catch (error) {
-      setValidationMessage(
-        `Could not save the notepad. ${error.message || ''}`
+      showValidation(
+        `Could not save the notepad. ${error.message || ''}`,
+        'bottom'
       );
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleDeleteClick() {
+    if (isCreate && !hasEnteredValue(formRef.current)) {
+      await discardEmptyDraft('bottom');
+      return;
+    }
+    setValidationPosition('bottom');
+    clearTimeout(saveTimer.current);
+    await latestSaveRef.current.catch(() => {});
+    onDelete();
   }
 
   const input = (label, field, type = 'text', extra = {}) => (
@@ -307,6 +372,12 @@ export default function NotepadModal({
             <X />
           </button>
         </div>
+
+        {validationMessage && validationPosition === 'top' && (
+          <div className="validation-banner validation-banner-top" role="alert">
+            {validationMessage}
+          </div>
+        )}
 
         <div className="paper">
           <div className="paper-rings">
@@ -429,7 +500,7 @@ export default function NotepadModal({
         </div>
 
         <div className="modal-footer-stack">
-          {validationMessage && (
+          {validationMessage && validationPosition === 'bottom' && (
             <div className="validation-banner" role="alert">
               {validationMessage}
             </div>
@@ -451,7 +522,7 @@ export default function NotepadModal({
               </button>
             )}
 
-            <button className="danger-action" onClick={onDelete}>
+            <button className="danger-action" onClick={handleDeleteClick}>
               <Trash2 size={15} /> Delete
             </button>
           </div>
