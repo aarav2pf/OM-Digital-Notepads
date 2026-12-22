@@ -8,7 +8,7 @@ INSERT INTO superadmins (
     is_active
 )
 VALUES (
-    'aaravsadhu7@gmail.com',
+    'addemailhere@gmail.com',
     'SYSTEM',
     TRUE
 )
