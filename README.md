@@ -32,7 +32,8 @@ A web app for Outstation Management (OM) to create and manage digital notepads f
 │   └── src/
 ├── shared/
 ├── package.json
-└── README.md
+└── README.md 
+```
 Requirements
 - Node.js and npm
 - A Supabase project with a PostgreSQL database and Supabase Auth enabled
