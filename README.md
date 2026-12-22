@@ -39,14 +39,15 @@ Requirements
 - A Supabase project with a PostgreSQL database and Supabase Auth enabled
 Local setup
 Install dependencies in both app folders:
-npm --prefix frontend install
-npm --prefix backend install
+```npm --prefix frontend install```
+```npm --prefix backend install```
+
 Create frontend/.env.local:
-VITE_API_URL=http://localhost:5000
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+```VITE_API_URL=http://localhost:5000```
+```VITE_SUPABASE_URL=https://your-project.supabase.co```
+```VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key```
 Create backend/.env:
-PORT=5000
+```PORT=5000```
 FRONTEND_URL=http://localhost:5173
 DATABASE_URL=your-postgres-connection-string
 SUPABASE_URL=https://your-project.supabase.co
