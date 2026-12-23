@@ -16,7 +16,10 @@ INSERT INTO edition_ocs (fest_edition_id, name)
 SELECT fe.id, oc.name
 FROM fest_editions fe
 CROSS JOIN unnest(ARRAY[
-  'Add Sample Name', 'like this'
+  'Aadya', 'Aaron', 'Aditi', 'Aheli', 'Anushka', 'Anvita', 'Arnav', 'Ashmi',
+  'Bhavana', 'Bhavya', 'Bhuvi', 'Harsh', 'Kriday', 'Kushang', 'Usaid', 'Niya',
+  'Pankhudi', 'Pavvit', 'Prathmesh', 'Rashi', 'Rishitha', 'Roan', 'Ryan',
+  'Sanchita', 'Shikha', 'Smriti', 'Turvi', 'Tushar', 'Vamini', 'Vanya'
 ]::TEXT[]) AS oc(name)
 ON CONFLICT DO NOTHING;
 
