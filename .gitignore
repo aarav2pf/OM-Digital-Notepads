@@ -33,3 +33,9 @@ Thumbs.db
 /rollback-before-*.zip
 /frontend/src/App.backup.jsx
 /frontend/src/styles.backup.css
+
+*.zip
+/database/add_edition_ocs.sql
+/database/seed.sql
+
+
