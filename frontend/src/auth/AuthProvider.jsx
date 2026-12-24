@@ -12,6 +12,17 @@ import { requestAuthorization } from '../api';
 
 const AuthContext = createContext(null);
 
+function isPasswordRecoveryRedirect() {
+	const searchParams = new URLSearchParams(window.location.search);
+	const hashParams = new URLSearchParams(window.location.hash.slice(1));
+
+	return (
+		searchParams.get('password_recovery') === '1' ||
+		searchParams.get('type') === 'recovery' ||
+		hashParams.get('type') === 'recovery'
+	);
+}
+
 export function AuthProvider({ children }) {
 	const [session, setSession] = useState(null);
 	const [user, setUser] = useState(null);
@@ -97,6 +108,14 @@ export function AuthProvider({ children }) {
 
 				updateSession(currentSession);
 
+				if (currentSession && isPasswordRecoveryRedirect()) {
+					updateAuthorized(false);
+					setIsSuperSuperAdmin(false);
+					setPasswordRecovery(true);
+					setLoading(false);
+					return;
+				}
+
 				if (!currentSession) {
 					updateAuthorized(false);
 					setLoading(false);
@@ -148,7 +167,12 @@ export function AuthProvider({ children }) {
 					return;
 				}
 
-				if (event === 'PASSWORD_RECOVERY') {
+				const recoveryRedirect = isPasswordRecoveryRedirect();
+
+				if (
+					event === 'PASSWORD_RECOVERY' ||
+					(recoveryRedirect && currentSession)
+				) {
 					updateSession(currentSession);
 					updateAuthorized(false);
 					setIsSuperSuperAdmin(false);
@@ -200,6 +224,15 @@ export function AuthProvider({ children }) {
 				 * do absolutely nothing that would unmount the app.
 				 */
 				if (event === 'SIGNED_IN') {
+					if (recoveryRedirect) {
+						updateSession(currentSession);
+						updateAuthorized(false);
+						setIsSuperSuperAdmin(false);
+						setPasswordRecovery(true);
+						setLoading(false);
+						return;
+					}
+
 					const previousUserId =
 						sessionRef.current?.user?.id;
 

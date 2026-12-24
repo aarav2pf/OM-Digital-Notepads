@@ -48,9 +48,12 @@ export default function Login({ passwordRecovery = false }) {
     setSuccess('');
 
     try {
+      const redirectUrl = new URL('/', window.location.origin);
+      redirectUrl.searchParams.set('password_recovery', '1');
+
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         email.trim(),
-        { redirectTo: window.location.origin }
+        { redirectTo: redirectUrl.toString() }
       );
 
       if (resetError) throw resetError;
@@ -89,6 +92,14 @@ export default function Login({ passwordRecovery = false }) {
       });
 
       if (updateError) throw updateError;
+
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.delete('password_recovery');
+      window.history.replaceState(
+        {},
+        document.title,
+        `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`
+      );
 
       await supabase.auth.signOut();
       setPassword('');
