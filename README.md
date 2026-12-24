@@ -5,6 +5,7 @@ A web app for Outstation Management (OM) to create and manage digital notepads f
 ## Features
 
 - Supabase authentication and access controlled by a superadmin allowlist
+- Password reset by email with a time-limited Supabase recovery link
 - Create and edit notepads, organized into date folders
 - Search notepads across an edition
 - Trash, restore, and permanently delete notepads
@@ -83,18 +84,30 @@ npm run frontend
 
 The frontend runs at `http://localhost:5173` and the API runs at `http://localhost:5000`.
 
+## Authentication setup
+
+The app uses Supabase email and password authentication. Before testing account confirmation or password recovery, open **Authentication → URL Configuration** in Supabase and add the local and deployed app URLs to the allowed redirect URLs. For example:
+
+```text
+http://localhost:5173/**
+https://your-deployed-site.example/**
+```
+
+Password recovery sends users back to the site where they requested the link. They can set a new password only after opening the valid recovery link delivered to their email. After saving the new password, the app signs them out and returns them to sign in.
+
 ## Database setup
 
 Run the SQL scripts in the Supabase SQL Editor, in this order:
 
 1. `database/schema.sql`
-2. `database/add_fest_editions.sql`
-3. `database/add_edition_team.sql`
-4. `database/allow_partial_edition_team_cc.sql`
-5. `database/add_edition_ocs.sql`
-6. `database/add_team_photo_storage.sql`
+2. `database/seed.sql`
+3. `database/add_fest_editions.sql`
+4. `database/add_edition_team.sql`
+5. `database/allow_partial_edition_team_cc.sql`
+6. `database/add_edition_ocs.sql`
+7. `database/add_team_photo_storage.sql`
 
-Review `database/seed.sql` before running it and set the initial superadmin email to the intended account. Review `database/add_edition_ocs.sql` before publishing or running it because it contains a list of names.
+Review `database/seed.sql` before running or publishing it and set the initial superadmin email to the intended account. Review `database/add_edition_ocs.sql` before publishing or running it because it contains a list of names.
 
 ## Build
 
@@ -114,7 +127,7 @@ npm run backend:start
 
 The frontend and backend need their respective environment variables configured in the hosting provider. Set the frontend's `VITE_API_URL` to the deployed API URL, and set the backend's `FRONTEND_URL` to the deployed frontend origin.
 
-Also configure the deployed site URL and allowed redirect URLs in Supabase Auth so sign-in and email confirmation return to the correct site.
+Also configure the deployed site URL and allowed redirect URLs in Supabase Auth so account confirmation and password reset links return to the correct site.
 
 ## Security
 
