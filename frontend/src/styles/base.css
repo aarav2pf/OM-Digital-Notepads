@@ -505,6 +505,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font: 12px ui-monospace, 'Cascadia Code', monospace;
 }
 
+.auth-link-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
 .auth-switch {
   padding: 0;
   border: 0;

@@ -7,8 +7,13 @@ export default function App() {
   const {
     session,
     authorized,
+    passwordRecovery,
     loading: authLoading,
   } = useAuth();
+
+  if (passwordRecovery) {
+    return <Login passwordRecovery />;
+  }
 
   if (authLoading) {
     return (

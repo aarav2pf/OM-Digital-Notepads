@@ -16,6 +16,7 @@ export function AuthProvider({ children }) {
 	const [session, setSession] = useState(null);
 	const [user, setUser] = useState(null);
 	const [isSuperSuperAdmin, setIsSuperSuperAdmin] = useState(false);
+	const [passwordRecovery, setPasswordRecovery] = useState(false);
 
 	// null = authorization is still being checked
 	// true = authorized
@@ -143,6 +144,16 @@ export function AuthProvider({ children }) {
 					updateAuthorized(false);
 					setLoading(false);
 					setIsSuperSuperAdmin(false);
+					setPasswordRecovery(false);
+					return;
+				}
+
+				if (event === 'PASSWORD_RECOVERY') {
+					updateSession(currentSession);
+					updateAuthorized(false);
+					setIsSuperSuperAdmin(false);
+					setPasswordRecovery(true);
+					setLoading(false);
 					return;
 				}
 
@@ -237,6 +248,7 @@ export function AuthProvider({ children }) {
 		updateSession(null);
 		updateAuthorized(false);
 		setIsSuperSuperAdmin(false);
+		setPasswordRecovery(false);
 	}
 
 	return (
@@ -248,6 +260,7 @@ export function AuthProvider({ children }) {
 				loading,
 				logout,
 				isSuperSuperAdmin,
+				passwordRecovery,
 			}}
 		>
 			{children}
