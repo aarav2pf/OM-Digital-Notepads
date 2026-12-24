@@ -353,9 +353,11 @@ export default function NotepadsPage({
             <UsersRound size={16} /> The Team
           </button>
 
-          <button className="extra-btn" onClick={onOpenSuperadmins}>
-            Superadmins
-          </button>
+          {isSuperSuperAdmin && (
+            <button className="extra-btn" onClick={onOpenSuperadmins}>
+              Superadmins
+            </button>
+          )}
 
           <button className="extra-btn" onClick={logout}>
             Sign Out

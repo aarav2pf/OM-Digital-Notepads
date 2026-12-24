@@ -421,9 +421,11 @@ export default function FestNavigation() {
                 Add OC
               </button>
             )}
-            <button className="extra-btn" onClick={() => setShowAdmin(true)}>
-              Superadmins
-            </button>
+            {isSuperSuperAdmin && (
+              <button className="extra-btn" onClick={() => setShowAdmin(true)}>
+                Superadmins
+              </button>
+            )}
             <button className="extra-btn" onClick={logout}>
               Sign Out
             </button>
